@@ -48,12 +48,12 @@ The details and methods are in the [`sae_eval`](sae_eval/) folder.
 
 Results of the replication (for task specific-IOI SAE):
 
-**Approximation** (% of the original logit difference retained):
+**Approximation** (% of the original logit difference retained; necessity is the average over the four heads, and values above 100 are shown as 100):
 
 | Metric | Paper (Makelov et al.) | This replication (SAE) | Supervised dictionary |
 |---|---|---|---|
-| Sufficiency | 87 | 102.5 | 101.5 |
-| Necessity | 90 | 93 | 95 |
+| Sufficiency | 87 | 98.7 | 100 |
+| Necessity | 90 | 91.9 | 92.4 |
 
 **Controllability** (edit the S-inhibition heads' END-token activations from a source prompt towards a target prompt, changing at most K features per head; accuracy = how often the model's top prediction matches the one from fully patching the target activations):
 
@@ -61,25 +61,24 @@ Results of the replication (for task specific-IOI SAE):
 
 | Features changed | Accuracy (paper) | Accuracy (replication) | Edit size (paper) | Edit size (replication) |
 |---|---|---|---|---|
-| No intervention | ~0.27 | 0.456 | 0 removed | 0 removed |
-| 2 | ~0.43 | 0.552 | ~-0.05 | 0.311 |
-| 4 | ~0.57 | 0.630 | ~0.20 | 0.466 |
-| 6 | ~0.67 | 0.676 | ~0.38 | 0.529 |
-| Supervised (swap 1 feature) | ~0.80 | 0.733 | 0 (by definition) | 0 (by definition) |
+| No intervention | ~0.27 | 0.269 | 0 removed | 0 removed |
+| 2 | ~0.43 | 0.403 | ~-0.05 | 0.067 |
+| 4 | ~0.57 | 0.545 | ~0.20 | 0.209 |
+| 6 | ~0.67 | 0.626 | ~0.38 | 0.268 |
+| Supervised (swap 1 feature) | ~0.80 | 0.716 | 0 (by definition) | 0 (by definition) |
 
 *Subject name (S)*
 
 | Features changed | Accuracy (paper) | Accuracy (replication) | Edit size (paper) | Edit size (replication) |
 |---|---|---|---|---|
-| No intervention | ~0.93 | 0.953 | 0 removed | 0 removed |
-| 2 | ~0.95 | 0.973 | ~-0.35 | -5.084 |
-| 4 | ~0.97 | 0.978 | ~0.10 | -3.620 |
-| 6 | ~0.97 | 0.979 | ~0.30 | -3.124 |
-| Supervised (swap 1 feature) | ~0.94 | 0.982 | 0 (by definition) | 0 (by definition) |
+| No intervention | ~0.93 | 0.937 | 0 removed | 0 removed |
+| 2 | ~0.95 | 0.962 | ~-0.35 | -7.534 |
+| 4 | ~0.97 | 0.971 | ~0.10 | -6.219 |
+| 6 | ~0.97 | 0.975 | ~0.30 | -5.789 |
+| Supervised (swap 1 feature) | ~0.94 | 0.978 | 0 (by definition) | 0 (by definition) |
 
-Edit size is the notebook's "edit magnitude", normalised so the supervised edit is 0. For S the supervised edit is almost as large as the full activation (weight 0.937), so the normalisation divides by a small number and the replication's S edit sizes blow up. They are not comparable to the paper's.
+Edit size is the notebook's "edit magnitude", normalised so the supervised edit is 0. For S the supervised edit is almost as large as the full activation (weight 0.932), so the normalisation divides by a small number and the replication's S edit sizes blow up. They are not comparable to the paper's.
 
-**Interpretability:** to be added.
 
 ## Steering with features
 
@@ -92,7 +91,7 @@ Results:
 | Model answer | IO | S | Other |
 |---|---|---|---|
 | Before clamping | 86.6% | 0.0% | 13.4% |
-| After clamping | 0.4% | 11.3% | 88.3% |
+| After clamping | 0.3% | 26.9% | 72.9% |
 
 Examples (prompts where the model answers S after clamping):
 

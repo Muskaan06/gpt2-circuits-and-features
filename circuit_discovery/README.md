@@ -36,13 +36,15 @@ where S2 is the repeated name (S). The order of the two names in the first claus
 ## Algorithm
 Each type of classes were dicovered by tracing back the information flow starting from the heads affect the logits to heads afeecting the previous discovered heads (all runs use the first 100 train prompts; the clean prompts have a mean logit(IO) - logit(S) of 3.64). This was facilitated through a process called path patching. The entire process is discussed from start to finish below.
 
+The same clean and corrupt prompts are used for finding every class of heads. The corrupt prompt replaces S2 with a third name C. Example:
+
+- Clean: "Then, Joshua and Heather had a long and really crazy argument. Afterwards, Heather said to" (IO = Joshua, S = Heather)
+- Corrupt: "Then, Joshua and Heather had a long and really crazy argument. Afterwards, Diane said to" (C = Diane)
+
 ### Finding Name Mover Heads (NMH)
 These are the heads that write directly to the logits, making it the first class of heads to be discovered. The following algorithm was used to find NMH:
 
 1. Collect clean and corrupt actives of all attention heads.
-   Clean and corrupt prompt example (the corrupt prompt replaces S2 with a third name C):
-   - Clean: "Then, Joshua and Heather had a long and really crazy argument. Afterwards, Heather said to" (IO = Joshua, S = Heather)
-   - Corrupt: "Then, Joshua and Heather had a long and really crazy argument. Afterwards, Diane said to" (C = Diane)
 2. Patch each head active and freeze everything.
 3. Only recompute the MLP active.
 4. Measure the drop in logit(IO) − logit(S).
@@ -84,9 +86,6 @@ These heads attend to S2 token informing NMH to inhibit S tokens by writing to i
 
 
 1. Collect clean and corrupt actives of the source head.
-   Clean and corrupt prompt example (the corrupt prompt replaces S2 with a third name C):
-   - Clean: "Then, Joshua and Heather had a long and really crazy argument. Afterwards, Heather said to" (IO = Joshua, S = Heather)
-   - Corrupt: "Then, Joshua and Heather had a long and really crazy argument. Afterwards, Diane said to" (C = Diane)
 2. Patch source head active and freeze everything.
 3. Only recompute the MLP active.
 4. Record what R (the name movers' queries) receives in this run.
@@ -127,11 +126,7 @@ Discovered heads:
 - S-inhibition heads: 8.10, 7.9, 7.3, 8.6 (the four largest drops).
 
 ### Finding Duplicate Token Head
-These heads inform the SI about dupplicate name tokens positions. It works together with Induction heads (that identify the pattern ABB and BAB). The process of finding them is similar to SI, except that the receivers (R) are the S-inhibition heads, and what is recorded in step 4 is their values at the S2 token (instead of the name movers' queries at END). The same corrupt prompt is used and the senders are the heads in layers 0-6.
-Clean and corrupt prompt example (the corrupt prompt replaces S2 with a third name C):
-
-- Clean: "Then, Joshua and Heather had a long and really crazy argument. Afterwards, Heather said to" (IO = Joshua, S = Heather)
-- Corrupt: "Then, Joshua and Heather had a long and really crazy argument. Afterwards, Diane said to" (C = Diane)
+These heads inform the SI about dupplicate name tokens positions. It works together with Induction heads (that identify the pattern ABB and BAB). The process of finding them is similar to SI, except that the receivers (R) are the S-inhibition heads, and what is recorded in step 4 is their values at the S2 token (instead of the name movers' queries at END). The senders are the heads in layers 0-6.
 
 Top 10 and bottom 10 senders in layers 0-6 by logit difference (clean: 3.640):
 
