@@ -36,7 +36,7 @@ Results of the replication:
 |---|---|---|
 | Name mover heads |9.9, 9.6, 10.0 |9.9, 9.6, 10.10, 10.0|
 | Negative name mover heads |10.7, 11.10 |10.7, 11.10|
-| S-inhibition heads |7.3, 7.9, 8.6, 8.10 |8.3, 7.9, 8.6, 8.10|
+| S-inhibition heads |7.3, 7.9, 8.6, 8.10 |7.3, 7.9, 8.6, 8.10|
 | Induction heads |5.5, 6.9 |5.5, 5.9, 3.4|
 | Duplicate token heads |3.0, 0.1 |3.0, 0.1|
 
