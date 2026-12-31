@@ -26,7 +26,7 @@ All experiments use GPT-2 small, loaded from Hugging Face as [`gpt2`](https://hu
 
 ## Circuit discovery for the IOI task
 
-This experiment replicates Wang et al., who proposed that attention heads in GPT-2 small play specific roles in the indirect object identification (IOI) task. They identified 7 main classes of heads, 4 of which contribute the most, and discovered these roles through a method called path patching.
+This experiment replicates Wang et al., who proposed that attention heads in GPT-2 small play specific roles in the indirect object identification (IOI) task. They identified 7 main classes of heads, 4 of which directly influence each other in form of chain, and discovered these roles through a method called path patching.
 
 The details of the experiment and the method are in the [`circuit_discovery`](circuit_discovery/) folder.
 
@@ -34,13 +34,11 @@ Results of the replication:
 
 | Head class | Paper (Wang et al.) | This replication |
 |---|---|---|
-| Name mover heads | | |
-| Negative name mover heads | | |
-| Backup name mover heads | | |
-| S-inhibition heads | | |
-| Induction heads | | |
-| Duplicate token heads | | |
-| Previous token heads | | |
+| Name mover heads |9.9, 9.6, 10.0 |9.9, 9.6, 10.10, 10.0|
+| Negative name mover heads |10.7, 11.10 |10.7, 11.10|
+| S-inhibition heads |7.3, 7.9, 8.6, 8.10 |8.3, 7.9, 8.6, 8.10|
+| Induction heads |5.5, 6.9 |5.5, 5.9, 3.4|
+| Duplicate token heads |3.0, 0.1 |3.0, 0.1|
 
 ## SAE training and evaluation
 
@@ -48,13 +46,40 @@ Circuit discovery was followed by SAE training and evaluation, which replicates 
 
 The details and methods are in the [`sae_eval`](sae_eval/) folder.
 
-Results of the replication:
+Results of the replication (for task specific-IOI SAE):
 
-| Evaluation | Metric | Paper (Makelov et al.) | This replication |
+**Approximation** (% of the original logit difference retained):
+
+| Metric | Paper (Makelov et al.) | This replication (SAE) | Supervised dictionary |
 |---|---|---|---|
-| Approximation | | | |
-| Controllability | | | |
-| Interpretability | | | |
+| Sufficiency | 87 | 102.5 | 101.5 |
+| Necessity | 90 | 93 | 95 |
+
+**Controllability** (edit the S-inhibition heads' END-token activations from a source prompt towards a target prompt, changing at most K features per head; accuracy = how often the model's top prediction matches the one from fully patching the target activations):
+
+*Position (ABB vs BAB)*
+
+| Features changed | Accuracy (paper) | Accuracy (replication) | Edit size (paper) | Edit size (replication) |
+|---|---|---|---|---|
+| No intervention | ~0.27 | 0.456 | 0 removed | 0 removed |
+| 2 | ~0.43 | 0.552 | ~-0.05 | 0.311 |
+| 4 | ~0.57 | 0.630 | ~0.20 | 0.466 |
+| 6 | ~0.67 | 0.676 | ~0.38 | 0.529 |
+| Supervised (swap 1 feature) | ~0.80 | 0.733 | 0 (by definition) | 0 (by definition) |
+
+*Subject name (S)*
+
+| Features changed | Accuracy (paper) | Accuracy (replication) | Edit size (paper) | Edit size (replication) |
+|---|---|---|---|---|
+| No intervention | ~0.93 | 0.953 | 0 removed | 0 removed |
+| 2 | ~0.95 | 0.973 | ~-0.35 | -5.084 |
+| 4 | ~0.97 | 0.978 | ~0.10 | -3.620 |
+| 6 | ~0.97 | 0.979 | ~0.30 | -3.124 |
+| Supervised (swap 1 feature) | ~0.94 | 0.982 | 0 (by definition) | 0 (by definition) |
+
+Edit size is the notebook's "edit magnitude", normalised so the supervised edit is 0. For S the supervised edit is almost as large as the full activation (weight 0.937), so the normalisation divides by a small number and the replication's S edit sizes blow up. They are not comparable to the paper's.
+
+**Interpretability:** to be added.
 
 ## Steering with features
 
@@ -66,5 +91,13 @@ Results:
 
 | Model answer | IO | S | Other |
 |---|---|---|---|
-| Before clamping | | | |
-| After clamping | | | |
+| Before clamping | 86.6% | 0.0% | 13.4% |
+| After clamping | 0.4% | 11.3% | 88.3% |
+
+Examples (prompts where the model answers S after clamping):
+
+| Before clamping | After clamping |
+|---|---|
+| Then, Hugh and Ivan were working at the temple. Ivan decided to give a bag to **Hugh** | Then, Hugh and Ivan were working at the temple. Ivan decided to give a bag to **Ivan** |
+| Then, Danielle and Samuel were working at the gym. Samuel decided to give a balloon to **Danielle** | Then, Danielle and Samuel were working at the gym. Samuel decided to give a balloon to **Samuel** |
+| Then, Gavin and Eugene were working at the office. Eugene decided to give a magnet to **Gavin** | Then, Gavin and Eugene were working at the office. Eugene decided to give a magnet to **Eugene** |
