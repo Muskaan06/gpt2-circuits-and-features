@@ -48,8 +48,7 @@ The prediction of the model (top token) was compared with the IO and the S name 
 | Before clamping | 86.6% | 0.0% | 13.4% |
 | After clamping | 0.3% | 26.9% | 72.9% |
 
-Clamping almost removes the IO answer (86.6% to 0.3%), but only 26.9% of the prompts (1343 of 5000) change to the subject's name. Most of the prompts (72.9%) end up with some other token. So the steering pushes the model away from IO, but it does not reliably point it at S.
-
+Clamping almost removes the IO answer (86.6% to 0.3%), but only 26.9% of the prompts (1343 of 5000) change to the subject's name. Most of the prompts (72.9%) end up with some other token.
 Examples of prompts where the model answers S after clamping:
 
 | Before clamping | After clamping |
